@@ -169,7 +169,14 @@ class LakehouseConnection:
             Polars LazyFrame for lazy evaluation.
         """
         table = self.load_table(namespace, table_name)
-        return pl.scan_iceberg(table)
+        if self._catalog_type == "glue":
+            return pl.scan_iceberg(table)  # AWS default credential chain
+
+        # Polars does not read the table's own S3 settings: it would fill the gaps from
+        # ~/.aws and send the requests to AWS. The empty token keeps a local AWS session
+        # token from being mixed with the catalog's keys; a vended token replaces it.
+        s3_settings = {k: v for k, v in table.io.properties.items() if k.startswith("s3.")}
+        return pl.scan_iceberg(table, storage_options={"s3.session-token": ""} | s3_settings)
 
     def scan_arrow(self, namespace: str, table_name: str) -> pa.Table:
         """Scan an Iceberg table and return a PyArrow Table.
