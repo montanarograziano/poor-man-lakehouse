@@ -35,7 +35,7 @@ just up-clean lakekeeper
 
 ### MinIO (S3-compatible Object Storage)
 
-- **Image**: `minio/minio`
+- **Image**: `pgsty/silo:RELEASE.2026-12-16T00-00-00Z`. [Silo](https://github.com/pgsty/silo) is a maintained MinIO fork, used because MinIO no longer publishes images. It keeps MinIO's settings and data format.
 - **Ports**: 9000 (API), 9001 (Console)
 - **Console**: http://localhost:9001
 - **Health check**: HTTP on `/minio/health/live`

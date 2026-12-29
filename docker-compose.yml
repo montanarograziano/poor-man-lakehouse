@@ -20,7 +20,8 @@ services:
   # =============================================================================
 
   minio:
-    image: minio/minio
+    # Silo is a maintained MinIO fork: MinIO no longer publishes images. Same data format and settings.
+    image: pgsty/silo:RELEASE.2026-12-16T00-00-00Z
     ports:
       - "9000:9000"
       - "9001:9001"
@@ -38,7 +39,7 @@ services:
       retries: 3
 
   minio-init-bucket:
-    image: minio/mc:latest
+    image: pgsty/silo:RELEASE.2026-12-16T00-00-00Z
     depends_on:
       minio:
         condition: service_healthy
