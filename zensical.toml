@@ -12,6 +12,7 @@ nav = [
     {"Installation" = "guides/installation.md"},
     {"Configuration" = "guides/configuration.md"},
     {"Quick Start" = "guides/quickstart.md"},
+    {"DuckDB 2.0 Benchmarks" = "guides/duckdb-upgrade-benchmark.md"},
   ]},
   {"Connectors" = [
     {"Overview" = "guides/connectors-overview.md"},

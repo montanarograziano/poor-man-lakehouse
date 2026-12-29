@@ -13,17 +13,20 @@ Key design choices:
 
 from __future__ import annotations
 
+import json
 import statistics
+from importlib.metadata import version
 from typing import TYPE_CHECKING
 
 from loguru import logger
 
 from .data_generator import GeneratorSpec, StreamingGenerator
-from .engines import get_engine
+from .engines import DuckLakeEngine, get_engine
 from .metrics import BenchmarkResult, TimingResult, build_result, measure_time_and_memory
 
 if TYPE_CHECKING:
     from .config import BenchmarkConfig, RunSelection
+    from .engines.base import BenchmarkEngine
 
 
 _WRITE_OPS = ("write_append", "write_overwrite")
@@ -73,6 +76,26 @@ def _median_timing(timings: list[TimingResult]) -> TimingResult:
         peak_rss_mb=statistics.median(t.peak_rss_mb for t in timings),
         delta_rss_mb=statistics.median(t.delta_rss_mb for t in timings),
     )
+
+
+def _runtime_versions(engine: BenchmarkEngine) -> dict[str, str | None]:
+    """Capture runtime package versions and extensions loaded by the current engine."""
+    import duckdb
+
+    versions: dict[str, str | None] = {
+        "duckdb_version": duckdb.__version__,
+        "duckdb_extension_versions": None,
+        "deltalake_version": version("deltalake"),
+        "polars_version": version("polars"),
+    }
+    if isinstance(engine, DuckLakeEngine):
+        con = engine._con
+        assert con is not None
+        extensions = con.execute(
+            "SELECT extension_name, extension_version FROM duckdb_extensions() WHERE loaded"
+        ).fetchall()
+        versions["duckdb_extension_versions"] = json.dumps(dict(extensions), sort_keys=True)
+    return versions
 
 
 def run_benchmark(cfg: BenchmarkConfig, sel: RunSelection) -> list[BenchmarkResult]:
@@ -142,11 +165,14 @@ def _run_engine(
         engine = get_engine(engine_name)
         timings: list[TimingResult] = []
         disk_b, file_n, pg_b = 0, 0, 0
+        versions: dict[str, str | None] = {}
         total_runs = cfg.warmup_runs + cfg.repeat_runs
         for run_idx in range(total_runs):
             is_warmup = run_idx < cfg.warmup_runs
             engine.setup(cfg, storage_mode)
             try:
+                if not versions:
+                    versions = _runtime_versions(engine)
                 logger.info(
                     f"  [{engine_name}] {op} on {storage_mode} ({size_name}) "
                     f"run {run_idx + 1}/{total_runs}"
@@ -190,6 +216,7 @@ def _run_engine(
                 disk_bytes=disk_b,
                 file_count=file_n,
                 postgres_bytes=pg_b,
+                **versions,
             )
             results.append(result)
             logger.info(
@@ -205,6 +232,7 @@ def _run_engine(
     engine = get_engine(engine_name)
     engine.setup(cfg, storage_mode)
     try:
+        versions = _runtime_versions(engine)
         # Single populate, no measurement.
         gen = _make_generator(cfg, n_rows)
         engine.write_overwrite("bench_table", gen.arrow_reader(), gen.schema)
@@ -247,6 +275,7 @@ def _run_engine(
                 file_count=file_n,
                 postgres_bytes=pg_b,
                 full_scan_time=full_scan_time,
+                **versions,
             )
             results.append(result)
             logger.info(

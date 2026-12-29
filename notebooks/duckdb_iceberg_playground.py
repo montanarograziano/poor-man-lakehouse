@@ -13,7 +13,7 @@ is tunable. The last cell shows the raw SQL equivalents if you want to go packag
 
 import marimo
 
-__generated_with = "0.23.3"
+__generated_with = "0.23.14"
 app = marimo.App(width="full")
 
 
@@ -55,7 +55,15 @@ def _():
 
 
 @app.cell
-def _(ColumnDef, GeneratorSpec, SchemaConfig, StreamingGenerator, mo, row_count, time):
+def _(
+    ColumnDef,
+    GeneratorSpec,
+    SchemaConfig,
+    StreamingGenerator,
+    mo,
+    row_count,
+    time,
+):
     """Generate data (trimmed schema: the full benchmark one drags in map/struct noise).
 
     Canonical generator layout: `id` (int64, unique) + `event_date` (date32, one month
@@ -136,7 +144,7 @@ def _(NAMESPACE, PARTITION_COL, TABLE, conn, data, mo, pa, time):
         f"Wrote **{data.num_rows:,}** rows into `{NAMESPACE}.{TABLE}` "
         f"(identity-partitioned by `{PARTITION_COL}`) in **{_write_s:.1f}s**"
     )
-    return (schema_sql,)
+    return
 
 
 @app.cell
@@ -206,7 +214,7 @@ def _(FQN, conn, mo, time):
     )
     merge_s = time.perf_counter() - _t0
     mo.md(f"MERGE INTO completed in **{merge_s:.1f}s**")
-    return (merge_s,)
+    return
 
 
 @app.cell
@@ -231,30 +239,28 @@ def _(FQN, NAMESPACE, TABLE, conn, mo, pre_merge_snapshot, rows_before_merge):
 
 @app.cell
 def _(mo):
-    mo.md(
-        r"""
-        ## Going package-free (native DuckDB SQL)
+    mo.md(r"""
+    ## Going package-free (native DuckDB SQL)
 
-        Everything above is thin sugar over the `iceberg` extension. In any DuckDB session:
+    Everything above is thin sugar over the `iceberg` extension. In any DuckDB session:
 
-        ```sql
-        INSTALL iceberg; LOAD iceberg;
-        CREATE SECRET minio (TYPE s3, KEY_ID 'minioadmin', SECRET 'miniopassword',
-                             REGION 'eu-central-1', ENDPOINT 'localhost:9000',
-                             URL_STYLE 'path', USE_SSL false);
-        ATTACH 'warehouse' AS lakekeeper (
-            TYPE iceberg, ENDPOINT 'http://localhost:8181/catalog', AUTHORIZATION_TYPE 'none');
+    ```sql
+    INSTALL iceberg; LOAD iceberg;
+    CREATE SECRET minio (TYPE s3, KEY_ID 'minioadmin', SECRET 'miniopassword',
+                         REGION 'eu-central-1', ENDPOINT 'localhost:9000',
+                         URL_STYLE 'path', USE_SSL false);
+    ATTACH 'warehouse' AS lakekeeper (
+        TYPE iceberg, ENDPOINT 'http://localhost:8181/catalog', AUTHORIZATION_TYPE 'none');
 
-        CREATE TABLE lakekeeper.playground.t (id BIGINT, event_date DATE)
-            PARTITIONED BY (event_date);
-        INSERT INTO lakekeeper.playground.t VALUES (1, DATE '2024-01-01');
-        UPDATE lakekeeper.playground.t SET id = 2 WHERE id = 1;   -- merge-on-read
-        MERGE INTO lakekeeper.playground.t AS t USING (...) AS s ON t.id = s.id ...;
-        SELECT * FROM lakekeeper.playground.t AT (VERSION => <snapshot_id>);
-        SELECT * FROM iceberg_snapshots(lakekeeper.playground.t);
-        ```
-        """
-    )
+    CREATE TABLE lakekeeper.playground.t (id BIGINT, event_date DATE)
+        PARTITIONED BY (event_date);
+    INSERT INTO lakekeeper.playground.t VALUES (1, DATE '2024-01-01');
+    UPDATE lakekeeper.playground.t SET id = 2 WHERE id = 1;   -- merge-on-read
+    MERGE INTO lakekeeper.playground.t AS t USING (...) AS s ON t.id = s.id ...;
+    SELECT * FROM lakekeeper.playground.t AT (VERSION => <snapshot_id>);
+    SELECT * FROM iceberg_snapshots(lakekeeper.playground.t);
+    ```
+    """)
     return
 
 

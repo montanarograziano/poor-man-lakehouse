@@ -257,12 +257,12 @@ class DuckLakeEngine:
 
         We iterate the Arrow record batch reader and count rows. This forces the engine to
         read+decode every Parquet file and every column, but bounds reader memory by one
-        batch at a time. Compare to `.fetch_arrow_table()` which materializes the entire
+        batch at a time. Compare to `.to_arrow_table()` which materializes the entire
         result (~250 bytes/row × 100M rows = 25 GB at xl scale).
         """
         assert self._con is not None
         fq = self._qualified(table_name)
-        reader = self._con.execute(f"SELECT * FROM {fq}").fetch_record_batch()
+        reader = self._con.sql(f"SELECT * FROM {fq}").to_arrow_reader()
         total = 0
         for batch in reader:
             total += batch.num_rows
@@ -280,7 +280,7 @@ class DuckLakeEngine:
             WHERE {PARTITION_COL} BETWEEN '{date_start}' AND '{date_end}'
               AND varchar_col IN ({varchar_vals})
         """  # noqa: S608
-        reader = self._con.execute(sql).fetch_record_batch()
+        reader = self._con.sql(sql).to_arrow_reader()
         total = 0
         for batch in reader:
             total += batch.num_rows
@@ -300,7 +300,7 @@ class DuckLakeEngine:
             FROM {fq}
             GROUP BY varchar_col
         """  # noqa: S608
-        return self._con.execute(sql).fetch_arrow_table()
+        return self._con.sql(sql).to_arrow_table()
 
     def get_disk_usage(self, table_name: str) -> tuple[int, int]:
         """Measure disk usage of the table's data files. Includes all files under data_path."""
