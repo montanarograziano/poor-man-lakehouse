@@ -5,6 +5,7 @@ from __future__ import annotations
 from unittest.mock import MagicMock, patch
 
 import pytest
+from sqlalchemy import create_engine
 
 pytestmark = pytest.mark.unit
 
@@ -98,7 +99,8 @@ class TestGetCatalogPostgres:
         mock_load_catalog.assert_called_once()
         _, kwargs = mock_load_catalog.call_args
         assert kwargs["type"] == "sql"
-        assert kwargs["uri"] == "postgresql+psycopg://postgres:password@localhost/lakehouse_db"
+        assert kwargs["uri"] == "postgresql+psycopg2://postgres:password@localhost/lakehouse_db"
+        create_engine(kwargs["uri"])  # does not connect, but fails if the driver is not installed
         assert kwargs["warehouse"] == "s3://warehouse/"
 
 

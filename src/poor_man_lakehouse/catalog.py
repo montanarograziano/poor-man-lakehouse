@@ -67,7 +67,7 @@ def _build_rest_config(catalog_type: str) -> dict[str, str]:
 def _build_postgres_config() -> dict[str, str]:
     """Build config for PostgreSQL SQL catalog."""
     uri = (
-        f"postgresql+psycopg://{settings.POSTGRES_USER}:{settings.POSTGRES_PASSWORD}"
+        f"postgresql+psycopg2://{settings.POSTGRES_USER}:{settings.POSTGRES_PASSWORD}"
         f"@{settings.POSTGRES_HOST}/{settings.POSTGRES_DB}"
     )
     return settings.ICEBERG_STORAGE_OPTIONS | {
