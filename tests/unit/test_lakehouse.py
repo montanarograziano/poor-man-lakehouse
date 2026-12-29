@@ -308,6 +308,18 @@ class TestLakehouseConnectionDuckDBIceberg:
         conn.__dict__["duckdb_connection"] = mock_duck
         return conn, mock_duck
 
+    @pytest.mark.parametrize(("catalog_type", "disabled"), [("nessie", True), ("lakekeeper", False)])
+    @patch("poor_man_lakehouse.lakehouse.get_catalog")
+    def test_duckdb_attach_disables_credential_vending_only_for_nessie(self, mock_get_catalog, catalog_type, disabled):
+        """Test that Nessie, which vends no keys, is attached with delegation off."""
+        from poor_man_lakehouse.lakehouse import LakehouseConnection
+
+        with patch("ibis.duckdb.connect") as mock_connect:
+            _ = LakehouseConnection(catalog_type=catalog_type).duckdb_connection
+        attach = str(mock_connect.return_value.raw_sql.call_args)
+        assert "ATTACH" in attach
+        assert ("ACCESS_DELEGATION_MODE 'none'" in attach) is disabled
+
     @patch("poor_man_lakehouse.lakehouse.get_catalog")
     def test_scan_duckdb_rejects_both_snapshot_and_timestamp(self, mock_get_catalog):
         """Test scan_duckdb raises when snapshot_id and as_of are both given."""

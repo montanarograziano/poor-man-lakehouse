@@ -62,20 +62,20 @@ Both use PyIceberg's REST catalog type. The config is built by merging `settings
 
 ### PostgreSQL (SQL catalog)
 
-Uses PyIceberg's SQL catalog backed by PostgreSQL via the `psycopg` driver. The connection URI is built from individual `POSTGRES_*` settings:
+Uses PyIceberg's SQL catalog backed by PostgreSQL via the `psycopg2` driver. The connection URI is built from individual `POSTGRES_*` settings:
 
 ```python
 {
     "type": "sql",
-    "uri": "postgresql+psycopg://postgres:password@localhost/lakehouse_db",
+    "uri": "postgresql+psycopg2://postgres:password@localhost/lakehouse_db",
     "s3.endpoint": "http://minio:9000",
     "warehouse": "s3://warehouse/",
     # ... other S3 settings
 }
 ```
 
-!!! note "psycopg driver"
-    The `sql-postgres` PyIceberg extra is already installed, which brings in the `psycopg` driver. No additional dependencies needed.
+!!! note "psycopg2 driver"
+    The `sql-postgres` PyIceberg extra is already installed, which brings in the `psycopg2` driver. No additional dependencies needed.
 
 ### AWS Glue
 

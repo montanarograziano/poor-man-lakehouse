@@ -18,6 +18,12 @@ echo "  Endpoint: ${LAKEKEEPER_SERVER_URI}"
 echo "  Bucket: ${BUCKET_NAME}"
 echo "  S3 Endpoint: ${AWS_ENDPOINT_URL}"
 
+# Lakekeeper answers a repeated creation with HTTP 400 (storage overlap), so check first
+if curl -sf -o /dev/null "${LAKEKEEPER_SERVER_URI}/catalog/v1/config?warehouse=warehouse"; then
+    echo "Warehouse already exists"
+    exit 0
+fi
+
 # Construct the JSON payload with environment variables
 PAYLOAD=$(cat <<EOF
 {

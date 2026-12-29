@@ -294,12 +294,14 @@ class LakehouseConnection:
             # AUTHORIZATION_TYPE 'none' is the documented no-auth mode (TOKEN '' would
             # send an empty Bearer header). Credential vending is on by default and,
             # since duckdb-iceberg fixes #594/#792, carries MinIO endpoint + path-style
-            # through; the static secret above remains as fallback (Nessie requires it).
+            # through. Nessie answers a vending request with S3 settings but no keys, which
+            # DuckDB would use instead of the static secret above, so vending is off for it.
+            delegation = ", ACCESS_DELEGATION_MODE 'none'" if self._catalog_type == "nessie" else ""
             con.raw_sql(f"""
                 ATTACH OR REPLACE '{settings.BUCKET_NAME}' AS {catalog_name} (
                     TYPE iceberg,
                     ENDPOINT '{uri_map[self._catalog_type]}',
-                    AUTHORIZATION_TYPE 'none'
+                    AUTHORIZATION_TYPE 'none'{delegation}
                 );
             """)
 
