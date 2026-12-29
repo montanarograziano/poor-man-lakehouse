@@ -13,6 +13,7 @@ nav = [
     {"Configuration" = "guides/configuration.md"},
     {"Quick Start" = "guides/quickstart.md"},
     {"DuckDB 2.0 Benchmarks" = "guides/duckdb-upgrade-benchmark.md"},
+    {"Delta vs Iceberg" = "guides/delta-polars-vs-iceberg-duckdb.md"},
   ]},
   {"Connectors" = [
     {"Overview" = "guides/connectors-overview.md"},
