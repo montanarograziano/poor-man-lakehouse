@@ -133,33 +133,21 @@ def get_local_disk_usage(path: str) -> tuple[int, int]:
 
 
 def get_s3_disk_usage(*, bucket: str, prefix: str, endpoint: str, access_key: str, secret_key: str) -> tuple[int, int]:
-    """Get total bytes and file count for an S3 prefix using DuckDB's httpfs."""
-    import duckdb
+    """Get total bytes and file count for an S3 prefix, or zeros with a warning if the store fails."""
+    from botocore.exceptions import BotoCoreError, ClientError
 
-    con = duckdb.connect()
-    con.execute(f"""
-        CREATE OR REPLACE SECRET s3_measure (
-            TYPE S3,
-            KEY_ID '{access_key}',
-            SECRET '{secret_key}',
-            ENDPOINT '{endpoint.replace("http://", "").replace("https://", "")}',
-            URL_STYLE 'path',
-            USE_SSL false
-        );
-    """)
-    s3_path = f"s3://{bucket}/{prefix}**"
+    client = _get_s3_client(endpoint=endpoint, access_key=access_key, secret_key=secret_key)
+    total_bytes = 0
+    file_count = 0
     try:
-        result = con.execute(f"""
-            SELECT COALESCE(SUM(size), 0) AS total_bytes, COUNT(*) AS file_count
-            FROM glob('{s3_path}')
-        """).fetchone()
-        con.close()
-        if result:
-            return int(result[0]), int(result[1])
-    except Exception:
-        logger.warning(f"Could not measure S3 disk usage for {s3_path}")
-        con.close()
-    return 0, 0
+        for page in client.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=prefix):
+            objects = page.get("Contents", [])
+            total_bytes += sum(obj["Size"] for obj in objects)
+            file_count += len(objects)
+    except (BotoCoreError, ClientError) as e:
+        logger.warning(f"Could not measure S3 disk usage for s3://{bucket}/{prefix}: {e}")
+        return 0, 0
+    return total_bytes, file_count
 
 
 def _get_s3_client(*, endpoint: str, access_key: str, secret_key: str):  # noqa: ANN202
