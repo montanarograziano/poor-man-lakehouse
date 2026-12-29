@@ -53,6 +53,7 @@ class DeltaEngine:
             self._storage_options = {
                 "AWS_ACCESS_KEY_ID": s3.access_key,
                 "AWS_SECRET_ACCESS_KEY": s3.secret_key,
+                "AWS_SESSION_TOKEN": "",  # or Polars adds the one from ~/.aws to these keys
                 "AWS_ENDPOINT_URL": s3.endpoint,
                 "AWS_REGION": "us-east-1",
                 "AWS_ALLOW_HTTP": "true",

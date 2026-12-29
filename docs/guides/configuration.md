@@ -28,6 +28,7 @@ All settings are managed via the `Settings` class in `config.py`, powered by [Py
 |----------|---------|-------------|
 | `AWS_ACCESS_KEY_ID` | `""` | MinIO access key (or AWS key for Glue) |
 | `AWS_SECRET_ACCESS_KEY` | `""` | MinIO secret key (or AWS secret for Glue) |
+| `AWS_SESSION_TOKEN` | `""` | Session token, only for temporary AWS keys |
 | `AWS_ENDPOINT_URL` | `http://minio:9000` | S3-compatible endpoint (not used with Glue) |
 | `AWS_DEFAULT_REGION` | `eu-central-1` | AWS region |
 | `BUCKET_NAME` | `warehouse` | S3 bucket for table data |
