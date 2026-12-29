@@ -11,6 +11,8 @@ authors = [
 
 dependencies = [
     "delta-spark==4.0.1",
+    # Released Ibis 12 still uses DuckDB 1.x result APIs for schema, listing, and batches.
+    "duckdb>=1.5.5,<2",
     "ibis-framework[duckdb,polars,pyspark]>=10.5.0",
     "pyiceberg[s3fs,sql-postgres,sql-sqlite,pyiceberg-core]>=0.11.0",
     "polars>=1.37.0",

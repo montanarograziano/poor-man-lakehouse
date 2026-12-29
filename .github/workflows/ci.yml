@@ -25,10 +25,10 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.14"
 
       - name: Install dependencies
-        run: uv sync --all-groups
+        run: uv sync --locked --all-groups
 
       - name: Run Ruff format check
         run: uv run ruff format --check src tests
@@ -57,10 +57,10 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.14"
 
       - name: Install dependencies
-        run: uv sync --all-groups
+        run: uv sync --locked --all-groups
 
       - name: Run unit tests with coverage
         run: uv run pytest tests/unit -v --cov=src/poor_man_lakehouse --cov-report=xml --cov-report=term-missing
@@ -72,3 +72,31 @@ jobs:
           fail_ci_if_error: false
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+  test-duckdb-native:
+    name: Native DuckDB ${{ matrix.duckdb }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        duckdb: ["1.5.5", "2.0.0"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      # Native benchmarks do not import the Ibis-backed project package.
+      - name: Install isolated benchmark dependencies
+        run: |
+          uv venv .venv-native
+          uv pip install --python .venv-native/bin/python \
+            "duckdb==${{ matrix.duckdb }}" pytest numpy pyarrow polars deltalake loguru psutil pyyaml
+      - name: Exercise native Arrow reads and benchmark provenance
+        run: >-
+          .venv-native/bin/python -m pytest
+          tests/unit/test_ducklake_engine.py tests/unit/test_benchmark_provenance.py
+      - name: Exercise native Delta creation, append, and time travel
+        if: matrix.duckdb == '2.0.0'
+        run: .venv-native/bin/python notebooks/duckdb_delta_example.py

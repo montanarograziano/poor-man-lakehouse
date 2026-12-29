@@ -44,6 +44,10 @@ class BenchmarkResult:
     throughput_rows_per_sec: float
     avg_file_size_mb: float
     scan_efficiency_ratio: float | None = None
+    duckdb_version: str | None = None
+    duckdb_extension_versions: str | None = None
+    deltalake_version: str | None = None
+    polars_version: str | None = None
 
 
 @dataclass
@@ -199,6 +203,10 @@ def build_result(
     file_count: int,
     postgres_bytes: int = 0,
     full_scan_time: float | None = None,
+    duckdb_version: str | None = None,
+    duckdb_extension_versions: str | None = None,
+    deltalake_version: str | None = None,
+    polars_version: str | None = None,
 ) -> BenchmarkResult:
     """Build a ``BenchmarkResult`` from raw measurements."""
     disk_mb = disk_bytes / (1024 * 1024)
@@ -225,4 +233,8 @@ def build_result(
         throughput_rows_per_sec=round(throughput, 1),
         avg_file_size_mb=round(avg_file_mb, 2),
         scan_efficiency_ratio=round(scan_eff, 4) if scan_eff is not None else None,
+        duckdb_version=duckdb_version,
+        duckdb_extension_versions=duckdb_extension_versions,
+        deltalake_version=deltalake_version,
+        polars_version=polars_version,
     )

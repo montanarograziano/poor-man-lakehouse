@@ -86,7 +86,7 @@ def _(catalog_name, con, mo, table_selector):
     """Schema preview."""
     mo.stop(table_selector.value is None, "_Select a table._")
     fq = f"{catalog_name}.main.{table_selector.value}"
-    schema_df = con.execute(f"DESCRIBE {fq}").pl()
+    schema_df = con.sql(f"DESCRIBE {fq}").pl()
     mo.md(f"### Schema: `{fq}`")
     mo.output.append(schema_df)
     return (fq,)
@@ -122,7 +122,7 @@ def _(con, measure_time_and_memory, mo, run_btn, sql_editor):
     sql = sql_editor.value
 
     with measure_time_and_memory() as t:
-        result_arrow = con.execute(sql).fetch_arrow_table()
+        result_arrow = con.sql(sql).to_arrow_table()
     timing = t[0]
 
     explain = con.execute(f"EXPLAIN ANALYZE {sql}").fetchall()
