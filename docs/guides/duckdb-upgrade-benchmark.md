@@ -44,6 +44,6 @@ Keep the configs and result CSVs together with the source revision used for the 
 
 The main unit suite includes a real Ibis SQL schema/Arrow check. CI also runs the native benchmark read tests on DuckDB 1.5.5 and 2.0.0 in environments without Ibis. The [native Delta example](../../notebooks/duckdb_delta_example.py) checks partitioned creation, appends, and version time travel on 2.0.
 
-The Iceberg integration fixture uses temporary MinIO/PostgreSQL data directories and waits for warehouse initialization. On October 21, 2026, its real run stopped at image pull: `minio/minio` was unavailable, and the tested official Quay image tag was unavailable too. Automatic Iceberg CI remains deferred until the Compose stack has a usable, trusted image source. Replacing the object store is a separate infrastructure change.
+The Iceberg integration fixture uses temporary MinIO/PostgreSQL data directories and waits for warehouse initialization. It passes with DuckDB 1.5.5 on the Compose stack's Silo image, but CI does not run it.
 
-Run `uv run --no-sync pytest tests/integration/test_duckdb_iceberg.py` once that prerequisite is restored. The host must resolve `minio` to `127.0.0.1` for Lakekeeper's vended storage endpoint. Passing native tests does not establish Iceberg catalog or S3 performance compatibility.
+Run `uv run --no-sync pytest tests/integration/test_duckdb_iceberg.py` to repeat that check. The host must resolve `minio` to `127.0.0.1` for Lakekeeper's vended storage endpoint. Passing native tests does not establish Iceberg catalog or S3 performance compatibility.

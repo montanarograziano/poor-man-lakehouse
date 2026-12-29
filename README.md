@@ -8,7 +8,7 @@ A composable, local Open Source Lakehouse implementation using modern data engin
 - **Unified Connector**: `LakehouseConnection` provides catalog browsing, Polars/Arrow scans, DuckDB SQL, Ibis multi-engine access, and Iceberg writes — all in one class
 - **Multi-Engine Access**: PySpark, Polars, DuckDB through Ibis or native APIs
 - **Table Formats**: Apache Iceberg (primary), Delta Lake support
-- **Object Storage**: MinIO (S3-compatible) for local development, real S3 for AWS Glue
+- **Object Storage**: MinIO, through its maintained fork [Silo](https://github.com/pgsty/silo), for local development, real S3 for AWS Glue
 - **Lazy Initialization**: Engines only start when accessed, reducing startup overhead
 
 ## Architecture
