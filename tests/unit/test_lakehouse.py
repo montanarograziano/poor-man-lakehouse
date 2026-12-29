@@ -132,11 +132,24 @@ class TestLakehouseConnectionBrowsing:
 class TestLakehouseConnectionScans:
     """Tests for native scan methods."""
 
+    @pytest.mark.parametrize(
+        ("catalog_type", "vended", "expected"),
+        [
+            ("nessie", {}, {"storage_options": {"s3.endpoint": "http://minio:9000", "s3.session-token": ""}}),
+            (
+                "lakekeeper",
+                {"s3.session-token": "vended"},
+                {"storage_options": {"s3.endpoint": "http://minio:9000", "s3.session-token": "vended"}},
+            ),
+            ("glue", {}, {}),
+        ],
+    )
     @patch("poor_man_lakehouse.lakehouse.pl")
     @patch("poor_man_lakehouse.lakehouse.get_catalog")
-    def test_scan_polars(self, mock_get_catalog, mock_pl):
-        """Test scan_polars returns a Polars LazyFrame."""
+    def test_scan_polars(self, mock_get_catalog, mock_pl, catalog_type, vended, expected):
+        """Test scan_polars passes the table's S3 settings, except for Glue."""
         mock_table = MagicMock()
+        mock_table.io.properties = {"type": "rest", "s3.endpoint": "http://minio:9000"} | vended
         mock_catalog = MagicMock()
         mock_catalog.load_table.return_value = mock_table
         mock_get_catalog.return_value = mock_catalog
@@ -144,10 +157,10 @@ class TestLakehouseConnectionScans:
         mock_pl.scan_iceberg.return_value = mock_lazyframe
         from poor_man_lakehouse.lakehouse import LakehouseConnection
 
-        conn = LakehouseConnection()
+        conn = LakehouseConnection(catalog_type=catalog_type)
         result = conn.scan_polars("default", "users")
         mock_catalog.load_table.assert_called_once_with("default.users")
-        mock_pl.scan_iceberg.assert_called_once_with(mock_table)
+        mock_pl.scan_iceberg.assert_called_once_with(mock_table, **expected)
         assert result is mock_lazyframe
 
     @patch("poor_man_lakehouse.lakehouse.get_catalog")
