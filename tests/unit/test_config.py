@@ -42,6 +42,12 @@ class TestSettings:
         assert test_settings.S3_STORAGE_OPTIONS["AWS_SECRET_ACCESS_KEY"] == "test-secret"  # noqa: S105
         assert test_settings.S3_STORAGE_OPTIONS["AWS_ALLOW_HTTP"] == "true"
 
+    @pytest.mark.parametrize("token", ["", "temporary-token"])
+    def test_s3_options_always_set_session_token(self, monkeypatch, token):
+        """Test the token is always present, so Polars does not take one from ~/.aws."""
+        monkeypatch.setenv("AWS_SESSION_TOKEN", token)
+        assert Settings(_env_file=None).S3_STORAGE_OPTIONS["AWS_SESSION_TOKEN"] == token
+
     def test_configure_data_path_populates_iceberg_options_nessie(self):
         """Test _configure_data_path populates Iceberg options for non-lakekeeper catalogs."""
         test_settings = Settings(

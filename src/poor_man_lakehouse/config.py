@@ -38,6 +38,7 @@ class Settings(BaseSettings):
     AWS_DEFAULT_REGION: str = "eu-central-1"
     AWS_ACCESS_KEY_ID: str = ""
     AWS_SECRET_ACCESS_KEY: str = ""
+    AWS_SESSION_TOKEN: str = ""
     AWS_ENDPOINT_URL: str = "http://minio:9000"
     S3_STORAGE_OPTIONS: dict = {}
     ICEBERG_STORAGE_OPTIONS: dict = {}
@@ -95,6 +96,8 @@ class Settings(BaseSettings):
         self.S3_STORAGE_OPTIONS = {
             "AWS_ACCESS_KEY_ID": self.AWS_ACCESS_KEY_ID,
             "AWS_SECRET_ACCESS_KEY": self.AWS_SECRET_ACCESS_KEY,
+            # Set even when empty: Polars would otherwise add the token from ~/.aws to these keys
+            "AWS_SESSION_TOKEN": self.AWS_SESSION_TOKEN,
             "AWS_REGION": self.AWS_DEFAULT_REGION,
             "AWS_ENDPOINT_URL": self.AWS_ENDPOINT_URL,
             "AWS_ALLOW_HTTP": "true",
